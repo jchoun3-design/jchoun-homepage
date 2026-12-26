@@ -1,0 +1,6 @@
+.git
+.github
+wrangler.json
+wrangler.jsonc
+.assetsignore
+*.zip
