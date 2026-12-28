@@ -2517,9 +2517,16 @@ function doPost(e) {
           const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
           fetch(feedUrl, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
             .then(r => r.ok ? r.json() : null)
-            .then(arr => {
+            .then(payload => {
               if (timer) clearTimeout(timer);
-              if (!Array.isArray(arr) || !arr.length) return;
+              const arr = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.posts) ? payload.posts : []);
+              const hiddenIds = new Set(payload && Array.isArray(payload.hiddenIds) ? payload.hiddenIds.map(s => String(s || '').trim()).filter(Boolean) : []);
+              let changed = false;
+              if (hiddenIds.size) {
+                const beforeLen = (state.data.journalPosts || []).length;
+                state.data.journalPosts = (state.data.journalPosts || []).filter(p => !hiddenIds.has(String(p.id || '').trim()));
+                if (state.data.journalPosts.length !== beforeLen) changed = true;
+              }
               const existingTitles = new Set((state.data.journalPosts || []).map(p => (p.title || '').trim()));
               const livePosts = [];
               arr.forEach((row, idx) => {
@@ -2547,6 +2554,9 @@ function doPost(e) {
               });
               if (livePosts.length) {
                 state.data.journalPosts = livePosts.concat(state.data.journalPosts || []);
+                changed = true;
+              }
+              if (changed) {
                 renderHomeFeaturedJournal();
                 if (renderedViews.journal) renderJournal();
               }
