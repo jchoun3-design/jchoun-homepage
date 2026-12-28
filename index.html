@@ -1128,6 +1128,7 @@ function doPost(e) {
   <div id="toastBox" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 bg-charcoal text-white text-xs shadow-lg border border-jorange"></div>
 
   <script>window.JCHOUN_INITIAL_VIEW = "main";</script>
+  <script src="/assets/journal-feed.js"></script>
   <script src="/assets/data.js"></script>
   <script>
     (function () {
@@ -2524,8 +2525,7 @@ function doPost(e) {
               arr.forEach((row, idx) => {
                 const title = String(row.title || '').trim();
                 if (!title || existingTitles.has(title)) return;
-                const rawImgs = Array.isArray(row.images) ? row.images : String(row.images || '').replace(/
-/g, ',').split(String.fromCharCode(10)).join(',').split(',');
+                const rawImgs = Array.isArray(row.images) ? row.images : String(row.images || '').split(String.fromCharCode(13)).join(',').split(String.fromCharCode(10)).join(',').split(',');
                 const imgs = rawImgs.map(s => String(s || '').trim()).filter(Boolean).map(u => {
                   const m = u.match(/(?:\/file\/d\/|id=)([a-zA-Z0-9_-]{20,})/);
                   return m ? ('https://lh3.googleusercontent.com/d/' + m[1] + '=w1400') : u;
