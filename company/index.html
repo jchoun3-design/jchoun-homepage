@@ -1128,6 +1128,7 @@ function doPost(e) {
   <div id="toastBox" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 bg-charcoal text-white text-xs shadow-lg border border-jorange"></div>
 
   <script>window.JCHOUN_INITIAL_VIEW = "company";</script>
+  <script src="/assets/journal-feed.js"></script>
   <script src="/assets/data.js"></script>
   <script>
     (function () {
@@ -2040,7 +2041,7 @@ function doPost(e) {
           if (jTrig) {
             const post = state.data.journalPosts.find(p => p.id === jTrig.dataset.openJournal);
             if (post) {
-              if (!post.userAdded && window.location.protocol.startsWith('http')) {
+              if (!post.userAdded && !post.isLiveSheet && window.location.protocol.startsWith('http')) {
                 window.location.href = '/journal/' + encodeURIComponent(post.id) + '/';
               } else {
                 openJournalReader(post);
@@ -2508,6 +2509,50 @@ function doPost(e) {
           return;
         }
         switchView(initV, false);
+        // Live Google Sheets auto-sync for all visitors (when JCHOUN_JOURNAL_FEED_URL is set)
+        (function loadLiveSheetJournal() {
+          const feedUrl = (window.JCHOUN_JOURNAL_FEED_URL || '').trim();
+          if (!feedUrl || !/^https:\/\//i.test(feedUrl)) return;
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+          fetch(feedUrl, { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' })
+            .then(r => r.ok ? r.json() : null)
+            .then(arr => {
+              if (timer) clearTimeout(timer);
+              if (!Array.isArray(arr) || !arr.length) return;
+              const existingTitles = new Set((state.data.journalPosts || []).map(p => (p.title || '').trim()));
+              const livePosts = [];
+              arr.forEach((row, idx) => {
+                const title = String(row.title || '').trim();
+                if (!title || existingTitles.has(title)) return;
+                const rawImgs = Array.isArray(row.images) ? row.images : String(row.images || '').split(String.fromCharCode(13)).join(',').split(String.fromCharCode(10)).join(',').split(',');
+                const imgs = rawImgs.map(s => String(s || '').trim()).filter(Boolean).map(u => {
+                  const m = u.match(/(?:\/file\/d\/|id=)([a-zA-Z0-9_-]{20,})/);
+                  return m ? ('https://lh3.googleusercontent.com/d/' + m[1] + '=w1400') : u;
+                });
+                livePosts.push({
+                  id: String(row.id || ('sheet-' + idx)),
+                  date: '',
+                  category: (row.category === 'Planterior') ? 'Planterior' : 'Gardening',
+                  location: String(row.location || '').trim(),
+                  title: title,
+                  summary: String(row.summary || '').trim() || String(row.body || '').trim().slice(0, 120),
+                  body: String(row.body || '').trim(),
+                  coverImage: imgs[0] || '',
+                  thumb: imgs[0] || '',
+                  images: imgs,
+                  userAdded: false,
+                  isLiveSheet: true
+                });
+              });
+              if (livePosts.length) {
+                state.data.journalPosts = livePosts.concat(state.data.journalPosts || []);
+                renderHomeFeaturedJournal();
+                if (renderedViews.journal) renderJournal();
+              }
+            })
+            .catch(() => { if (timer) clearTimeout(timer); });
+        })();
       })();
       startHeroAuto();
       if (window.lucide) lucide.createIcons();

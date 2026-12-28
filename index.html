@@ -2532,7 +2532,7 @@ function doPost(e) {
                 });
                 livePosts.push({
                   id: String(row.id || ('sheet-' + idx)),
-                  date: String(row.date || '').trim(),
+                  date: '',
                   category: (row.category === 'Planterior') ? 'Planterior' : 'Gardening',
                   location: String(row.location || '').trim(),
                   title: title,
