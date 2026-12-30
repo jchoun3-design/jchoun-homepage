@@ -1545,7 +1545,7 @@ function doPost(e) {
         return `
           <article data-card-id="${escapeHtml(item.id)}" class="border hairline border-t-4 border-t-charcoal bg-ground flex flex-col group">
             <div class="relative aspect-[4/3] bg-surface overflow-hidden">
-              <img data-card-main-img referrerpolicy="no-referrer" src="${escapeHtml(curUrl)}" alt="${escapeHtml(item.titleKo)}" data-open-lb="${escapeHtml(catKey)}|${escapeHtml(item.id)}" class="w-full h-full object-cover img-soft cursor-pointer" loading="lazy" decoding="async" />
+              <img data-card-main-img referrerpolicy="no-referrer" src="${escapeHtml(curUrl)}" alt="${escapeHtml(item.titleKo)}"${catKey !== 'gardening' && catKey !== 'planterior' ? ` data-open-lb="${escapeHtml(catKey)}|${escapeHtml(item.id)}"` : ''} class="w-full h-full object-cover img-soft${catKey !== 'gardening' && catKey !== 'planterior' ? ' cursor-pointer' : ''}" loading="lazy" decoding="async" />
               <div class="absolute top-3 left-3 px-2.5 py-1 bg-charcoal/85 text-white font-typewriter text-[10px] tracking-[0.08em]">
                 ${escapeHtml(item.code || 'PROJECT')}
               </div>
@@ -2035,6 +2035,7 @@ function doPost(e) {
           const lbTrig = e.target.closest('[data-open-lb]');
           if (lbTrig) {
             const [cat, id] = lbTrig.dataset.openLb.split('|');
+            if (cat === 'gardening' || cat === 'planterior') return;
             const it = (state.data[cat] || []).find(x => x.id === id);
             if (it) openLightbox(it.images, state.cardSlideIdx[it.id] || 0, `${it.code} · ${it.titleKo}`);
             return;
