@@ -1,0 +1,19 @@
+# 제이조은 (J.Choun) 구 Wix URL -> 멀티페이지 301 영구 리디렉션
+# Cloudflare Workers Static Assets 루트 배치용
+
+/room-decoration /projects/ 301
+/room-decoration/* /projects/ 301
+/- /products/ 301
+/gardening /projects/ 301
+/gardening/* /projects/ 301
+/planterior /projects/ 301
+/planterior/* /projects/ 301
+/portfolio /projects/ 301
+/portfolio/* /projects/ 301
+/about /company/ 301
+/about-us /company/ 301
+/blog /journal/ 301
+/blog/* /journal/ 301
+/home / 301
+/blank / 301
+/blank-1 / 301
